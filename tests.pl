@@ -25,6 +25,29 @@ test(mixed_blanks_and_spaces) :-
 test(short_row, [fail]) :- parse_row(".3.", _).
 test(invalid_character, [fail]) :- parse_row("1234x6789", _).
 
+test(player_can_fill_then_erase) :-
+    sudoku:warmup_grid(Start),
+    sudoku:apply_move(Start, Start, 1, 3, 4, moved(Next)),
+    Next = [[5,3,4|_]|_],
+    sudoku:apply_move(Start, Next, 1, 3, 0, moved(Start)).
+
+test(clue_is_locked) :-
+    sudoku:warmup_grid(Start),
+    sudoku:apply_move(Start, Start, 1, 1, 0, error(_)).
+
+test(rejects_wrong_digit) :-
+    sudoku:warmup_grid(Start),
+    sudoku:apply_move(Start, Start, 1, 3, 5, error(_)).
+
+test(accepts_alternative_solution_for_custom_grid) :-
+    sudoku:warmup_grid(Start),
+    once(solve_grid(Start, Solution)),
+    maplist(maplist(remove_one_two), Solution, Puzzle),
+    sudoku:apply_move(Puzzle, Puzzle, 1, 8, 2, moved(_)),
+    sudoku:apply_move(Puzzle, Puzzle, 1, 8, 1, moved(_)).
+
+remove_one_two(N, Blank) :- ( memberchk(N, [1,2]) -> Blank = 0 ; Blank = N ).
+
 :- end_tests(sudoku).
 
 :- begin_tests(tictactoe).

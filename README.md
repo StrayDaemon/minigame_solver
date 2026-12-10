@@ -1,38 +1,62 @@
 # Prolog Puzzle Arcade
 
-Have a Sudoku you want to check? Enter the clues and see the finished grid. Or play a round of Tic-Tac-Toe against the computer. Both games run on your computer and use the keyboard.
+Fill a Sudoku grid one square at a time or play Tic-Tac-Toe against the computer. Both games use the keyboard. A separate Sudoku solver can check a puzzle for you.
 
-## Open the games
+## Start on Windows
 
-1. **Install the game runner.** Download and install [SWI-Prolog](https://www.swi-prolog.org/download/stable) for your computer. You only need to do this once.
-2. **Download the games.** [Download the game folder as a ZIP](https://github.com/StrayDaemon/minigame_solver/archive/refs/heads/main.zip) and extract it. Open the folder that contains `main.pl`. If you already have that folder, use your existing copy.
-3. **Open a terminal in that folder.** On Windows, click the address bar at the top of the folder window, type `cmd`, and press **Enter**. On macOS or Linux, open Terminal, type `cd` followed by a space, drag the extracted game folder into the window, and press **Enter**.
-4. **Start the arcade.** Copy the line below into the terminal and press **Enter**. Use the same command the next time you play.
+1. **Install [SWI-Prolog for Windows](https://www.swi-prolog.org/download/stable)** once. The default installation folder works with the launcher.
+2. **[Download the games as a ZIP](https://github.com/StrayDaemon/minigame_solver/archive/refs/heads/main.zip)**. Right-click the downloaded ZIP, choose **Extract All**, then **Extract**.
+3. Open the extracted `minigame_solver-main` folder and **double-click `Play Games.bat`**. If Windows hides file extensions, it appears as **Play Games**. A window opens with the game menu.
 
-   ```sh
-   swipl -q -s main.pl
-   ```
-
-The menu appears. Type a number and press **Enter** after each choice.
+Next time, just double-click the same launcher. Type a menu number and press **Enter**.
 
 ```text
 == Main menu ==
-1  Sudoku Solver
-2  Tic-Tac-Toe AI
+1  Play Sudoku
+2  Play Tic-Tac-Toe
+3  Sudoku Solver
 0  Quit
 ```
 
-## Try Sudoku
+<details>
+<summary>Start on macOS or Linux</summary>
 
-Choose **1** for Sudoku, then **1** again for **Solve the example**. The dots are empty squares. The game shows the starting puzzle first, then the answer. Look at the third square in the top row. Its dot becomes a **4**.
+Install [SWI-Prolog](https://www.swi-prolog.org/download/stable) and extract the game ZIP. Open Terminal, type `cd` followed by a space, drag the folder containing `main.pl` into the window, and press **Enter**. Then run:
 
-![The example Sudoku before and after solving. The top row starts with 5, 3, and a blank. The completed row reads 5 3 4 6 7 8 9 1 2.](docs/images/sudoku-example.png)
+```sh
+swipl -q -s main.pl
+```
 
-### Use your own puzzle
+</details>
 
-Choose **2** from the Sudoku menu. Read your puzzle from left to right, starting at the top. Type one digit for each printed clue and a dot for each empty square. You can also use `0` for an empty square.
+## Play your first Sudoku
 
-For example, at `Row 1:`, typing `53..7....` puts **5** and **3** in the first two squares, leaves the next two empty, and puts **7** in the fifth square. Press **Enter** and continue with the next row. To practice, paste all nine lines below at the first row prompt.
+Choose **1 → Play Sudoku**, then **1 → Warm-up**. Just three squares are empty. Each row, column, and 3×3 box needs the digits 1 through 9 exactly once.
+
+Look at row **1**. It is missing a **4**, and the dot is in column **3**. Type `1 3 4` and press **Enter**. The first number picks the row, the second picks the column, and the last fills the square.
+
+| Your next move | What happens |
+| --- | --- |
+| `5 5 5` | You fill the center square with a 5. |
+| `9 9 9` | You fill the bottom-right square. **You solved the Sudoku!** |
+
+![A complete Sudoku warm-up. The player enters 1 3 4, then 5 5 5, then 9 9 9 to fill the three empty squares.](docs/images/play-sudoku.gif)
+
+For a full game, choose **2 → Classic puzzle** in the Play Sudoku menu. To erase a move, enter its row and column followed by `0`. For example, `1 3 0` clears your entry in row 1, column 3. Starting clues stay in place. If a digit makes the puzzle impossible to finish, the game lets you try again.
+
+## Play Tic-Tac-Toe
+
+Choose **2 → Play Tic-Tac-Toe** at the main menu. Pick **X** to go first or **O** to go second. Type the number of any empty square and press **Enter**. The computer plays its reply, then it's your turn again. Get three marks across, down, or diagonally to win.
+
+**Try this round as X.** Enter `5` to take the center. The computer takes the top-left corner. On your next turns, enter `3`, `4`, `9`, and `8`, one per turn. Your `4` blocks the computer's left column, and the last move earns a draw.
+
+![A complete Tic-Tac-Toe round. X plays 5, 3, 4, 9, and 8. O replies with 1, 7, 6, and 2. The board fills and the game announces a draw.](docs/images/play-tic-tac-toe.gif)
+
+## Bring your own Sudoku
+
+To **play** a puzzle from paper, choose **1 → Play Sudoku**, then **3 → Play your own puzzle**. To **see its answer**, choose **3 → Sudoku Solver** from the main menu, then **2 → Enter a puzzle**.
+
+Enter the clues one row at a time, left to right. Use a dot or `0` for each blank. For example, `53..7....` means the row starts with 5 and 3, skips two squares, then has a 7. You can paste these nine lines at the first row prompt to try the classic puzzle:
 
 ```text
 53..7....
@@ -46,20 +70,10 @@ For example, at `Row 1:`, typing `53..7....` puts **5** and **3** in the first t
 ....8..79
 ```
 
-After row nine, **Unique solution** means exactly one answer fits. **Multiple solutions** means the game is showing one of several possible answers. If you see **No solution**, compare your entries with the original clues and choose **2** to try again.
+The solver reports whether there is one answer, several, or none. If no answer fits, check the clues you entered.
 
-## Play Tic-Tac-Toe
+## Leaving a game or fixing a startup problem
 
-1. Choose **2** from the main menu. Type **X** to go first or **O** to let the computer start.
-2. Choose an empty square by typing its number. Try playing as **X** and entering **5**. Your X takes the center, then the computer puts O in square **1**.
-3. Pick any square that still shows a number. Aim for three of your marks in a row, column, or diagonal. If the board fills first, the game ends in a draw.
-
-![One Tic-Tac-Toe turn. Before the move, the squares are numbered 1 through 9. After you choose 5, X occupies the center and the computer's O occupies the top-left corner.](docs/images/tic-tac-toe-move.png)
-
-A finished round takes you back to the main menu. To leave either game early, type **q** and press **Enter**. At the main menu, choose **0** to close the arcade.
-
-## If you get stuck
-
-- **The computer can't find `swipl`.** Close and reopen the terminal after installing SWI-Prolog. Type `swipl --version`. Once it prints a version number, run the start command again.
-- **The computer can't find `main.pl`.** Open the extracted folder and look for the file beside this README. Open the terminal in that folder.
-- **Sudoku asks for the same row again.** Count nine cells, including every blank. Use digits or dots and leave out the grid lines.
+- **To leave a game**, type `q` and press **Enter**. This returns you to the main menu and ends the current round. Choose **0** at the main menu to close the arcade.
+- **If the launcher asks for SWI-Prolog**, install it in the default folder, then double-click the launcher again. For a custom installation, make sure the folder containing `swipl.exe` is on your Windows PATH.
+- **If the launcher can't find the game**, extract the whole ZIP and open the launcher beside `main.pl`. Keep the files in the same folder.
