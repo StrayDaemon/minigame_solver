@@ -1,22 +1,19 @@
 # Prolog Puzzle Arcade
 
-Solve a 9×9 Sudoku or play Tic-Tac-Toe against a minimax opponent. Both games run in one terminal menu and use the libraries included with SWI-Prolog.
+Have a Sudoku you want to check? Enter the clues and see the finished grid. Or play a round of Tic-Tac-Toe against the computer. Both games run on your computer and use the keyboard.
 
-## Start the arcade
+## Open the games
 
-1. Install [SWI-Prolog](https://www.swi-prolog.org/download/stable). Open a terminal and run `swipl --version` to check that your shell can find it.
-2. Clone this repository and enter its folder. If you already have the project, open a terminal in the folder containing `main.pl` and skip to step 3.
-
-   ```sh
-   git clone https://github.com/StrayDaemon/minigame_solver.git
-   cd minigame_solver
-   ```
-
-3. Start the program.
+1. **Install the game runner.** Download and install [SWI-Prolog](https://www.swi-prolog.org/download/stable) for your computer. You only need to do this once.
+2. **Download the games.** [Download the game folder as a ZIP](https://github.com/StrayDaemon/minigame_solver/archive/refs/heads/main.zip) and extract it. Open the folder that contains `main.pl`. If you already have that folder, use your existing copy.
+3. **Open a terminal in that folder.** On Windows, click the address bar at the top of the folder window, type `cmd`, and press **Enter**. On macOS or Linux, open Terminal, type `cd` followed by a space, drag the extracted game folder into the window, and press **Enter**.
+4. **Start the arcade.** Copy the line below into the terminal and press **Enter**. Use the same command the next time you play.
 
    ```sh
    swipl -q -s main.pl
    ```
+
+The menu appears. Type a number and press **Enter** after each choice.
 
 ```text
 == Main menu ==
@@ -25,15 +22,17 @@ Solve a 9×9 Sudoku or play Tic-Tac-Toe against a minimax opponent. Both games r
 0  Quit
 ```
 
-Type a menu number and press **Enter**. In either game, type `q` to return to the main menu. At the main menu, `0` or `q` exits.
+## Try Sudoku
 
-## Sudoku Solver
+Choose **1** for Sudoku, then **1** again for **Solve the example**. The dots are empty squares. The game shows the starting puzzle first, then the answer. Look at the third square in the top row. Its dot becomes a **4**.
 
-Choose **1** from the main menu, then **1** again to solve the built-in example. The program prints the original clues and the completed grid.
+![The example Sudoku before and after solving. The top row starts with 5, 3, and a blank. The completed row reads 5 3 4 6 7 8 9 1 2.](docs/images/sudoku-example.png)
 
-To solve your own puzzle, select **2** from the Sudoku menu. Enter nine rows from top to bottom. Each row takes nine cells, using `1`–`9` for clues and `.` or `0` for blanks. Spaces between cells are optional. If you mistype a row's length or enter an invalid character, you can re-enter that row.
+### Use your own puzzle
 
-Try pasting these nine lines at the first row prompt:
+Choose **2** from the Sudoku menu. Read your puzzle from left to right, starting at the top. Type one digit for each printed clue and a dot for each empty square. You can also use `0` for an empty square.
+
+For example, at `Row 1:`, typing `53..7....` puts **5** and **3** in the first two squares, leaves the next two empty, and puts **7** in the fifth square. Press **Enter** and continue with the next row. To practice, paste all nine lines below at the first row prompt.
 
 ```text
 53..7....
@@ -47,36 +46,20 @@ Try pasting these nine lines at the first row prompt:
 ....8..79
 ```
 
-This puzzle has a unique solution. Its first row reads `5 3 4 | 6 7 8 | 9 1 2`. When several solutions fit the clues, the solver displays one and reports the ambiguity. If the clues admit no solution, it tells you so and returns to the Sudoku menu.
+After row nine, **Unique solution** means exactly one answer fits. **Multiple solutions** means the game is showing one of several possible answers. If you see **No solution**, compare your entries with the original clues and choose **2** to try again.
 
-### How the solver works
+## Play Tic-Tac-Toe
 
-The solver models each blank as a finite-domain variable ranging from 1 to 9. It applies `all_distinct/1` to each row, column, and 3×3 box. When constraints alone leave choices open, `labeling/2` tries a cell with the fewest remaining values. The solver checks for a second completion to determine whether the first is unique.
+1. Choose **2** from the main menu. Type **X** to go first or **O** to let the computer start.
+2. Choose an empty square by typing its number. Try playing as **X** and entering **5**. Your X takes the center, then the computer puts O in square **1**.
+3. Pick any square that still shows a number. Aim for three of your marks in a row, column, or diagonal. If the board fills first, the game ends in a draw.
 
-## Tic-Tac-Toe AI
+![One Tic-Tac-Toe turn. Before the move, the squares are numbered 1 through 9. After you choose 5, X occupies the center and the computer's O occupies the top-left corner.](docs/images/tic-tac-toe-move.png)
 
-Choose **2** from the main menu. Pick **X** to go first or **O** to let the AI open. Enter the number shown in an empty square. For example, `5` plays the center on an empty board.
+A finished round takes you back to the main menu. To leave either game early, type **q** and press **Enter**. At the main menu, choose **0** to close the arcade.
 
-```text
- 1 | 2 | 3
----+---+---
- 4 | 5 | 6
----+---+---
- 7 | 8 | 9
-```
+## If you get stuck
 
-Each move replaces a square's number with an X or O. Three matching marks across, down, or diagonally win. A full board without a winning line is a draw. The program announces the result and returns to the main menu for another game.
-
-### How the AI chooses
-
-The AI searches legal moves through the end of the game. Minimax scores each move assuming the opponent will play their best reply. The AI prefers the quickest forced win and caches scores for positions reached through different move orders. Perfect play by both sides produces a draw.
-
-## Run the tests
-
-From the project folder, run:
-
-```sh
-swipl -q -s tests.pl -g run_tests -t halt
-```
-
-The tests cover Sudoku input, unique and ambiguous puzzles, conflicting clues, and Tic-Tac-Toe tactics. They also explore every possible human reply against the AI playing each side.
+- **The computer can't find `swipl`.** Close and reopen the terminal after installing SWI-Prolog. Type `swipl --version`. Once it prints a version number, run the start command again.
+- **The computer can't find `main.pl`.** Open the extracted folder and look for the file beside this README. Open the terminal in that folder.
+- **Sudoku asks for the same row again.** Count nine cells, including every blank. Use digits or dots and leave out the grid lines.
