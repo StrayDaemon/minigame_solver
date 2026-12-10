@@ -2,6 +2,10 @@
 
 Fill a Sudoku grid one square at a time or play Tic-Tac-Toe against the computer. Both games use the keyboard. A separate Sudoku solver can check a puzzle for you.
 
+![From double-click to first move: open Play Games.bat, choose 2 for Tic-Tac-Toe, pick X, and enter 5. Your cyan X takes the center and the computer’s yellow O takes the top-left square.](docs/images/first-move.gif)
+
+**Try the move shown above.** Double-click `Play Games.bat`, then enter **2**, **X**, and **5**, pressing **Enter** after each. The board’s key shows which mark belongs to you.
+
 ## Start on Windows
 
 1. **Install [SWI-Prolog for Windows](https://www.swi-prolog.org/download/stable)** once. The default installation folder works with the launcher.
@@ -20,6 +24,16 @@ swipl -q -s main.pl
 ```
 
 </details>
+
+## What the colors and symbols mean
+
+| Indicator | How to read it |
+| --- | --- |
+| Cyan mark or `+digit` | Your Tic-Tac-Toe mark or a Sudoku number you entered. For example, `+4` is your 4 and a plain `4` is a starting clue. |
+| Yellow mark | The computer’s Tic-Tac-Toe mark. If you play O, the computer’s X is yellow. |
+| `.` or a numbered square | A dot is an empty Sudoku cell. In Tic-Tac-Toe, a number is an open square you can choose. |
+| Red `[!]` | Read the message and try a different entry. |
+| Green `[OK]` | The round or solver run has finished. The text beside it gives the result. |
 
 ## Switch menus and make a move
 

@@ -53,7 +53,7 @@ best_move(Board, Mark, Position) :-
 play_tictactoe :- choose_side(none).
 
 choose_side(Message) :-
-    new_screen, writeln('== Tic-Tac-Toe AI =='),
+    new_screen, ink(accent, '== Tic-Tac-Toe AI =='), nl,
     notice(Message),
     prompt_line('Play as X (first) or O (second), or q for the main menu: ', Choice),
     (   memberchk(Choice, [eof, "q"])
@@ -69,13 +69,17 @@ turn(Board, Mark, Human, Message) :-
     ->  best_move(Board, Mark, Position),
         move(Board, Mark, Position, Next),
         format(string(Reply), 'AI chooses ~d.', [Position]),
-        turn(Next, Human, Human, Reply)
+        turn(Next, Human, Human, ai(Reply))
     ;   new_screen,
         writeln('Choose an empty square by its number. Enter q to leave the game.'),
-        print_board(Board), notice(Message),
+        other(Human, Computer),
+        upcase_atom(Human, HumanLabel), upcase_atom(Computer, ComputerLabel),
+        write('Key:  '), ink(accent, HumanLabel), write(' you    '),
+        ink(computer, ComputerLabel), writeln(' computer    1-9 open square'),
+        print_board(Board, Human), notice(Message),
         (   winner(Board, Winner)
-        ->  ( Winner == Human -> writeln('You win!') ; writeln('AI wins.') ), continue_screen
-        ;   \+ memberchk(empty, Board) -> writeln('Draw.'), continue_screen
+        ->  ( Winner == Human -> result_line('You win!') ; result_line('AI wins.') ), continue_screen
+        ;   \+ memberchk(empty, Board) -> result_line('Draw.'), continue_screen
         ;   human_move(Board, Human)
         )
     ).
@@ -89,11 +93,15 @@ human_move(Board, Mark) :-
     ;   turn(Board, Mark, Mark, 'Choose an empty square numbered 1-9.')
     ).
 
-print_board(Board) :-
-    nl, maplist(square_label, Board, [1,2,3,4,5,6,7,8,9], [A,B,C,D,E,F,G,H,I]),
-    format(' ~w | ~w | ~w~n---+---+---~n ~w | ~w | ~w~n---+---+---~n ~w | ~w | ~w~n~n',
-           [A,B,C,D,E,F,G,H,I]).
+print_board(Board, Human) :-
+    nl,
+    forall(nth1(Position, Board, Mark),
+           ( write(' '), print_square(Mark, Human, Position),
+             ( Position == 9 -> nl
+             ; 0 =:= Position mod 3 -> nl, writeln('---+---+---')
+             ; write(' |') ) )), nl.
 
-square_label(empty, N, N).
-square_label(x, _, 'X').
-square_label(o, _, 'O').
+print_square(empty, _, Position) :- !, write(Position).
+print_square(Mark, Human, _) :-
+    upcase_atom(Mark, Label),
+    ( Mark == Human -> ink(accent, Label) ; ink(computer, Label) ).

@@ -52,7 +52,7 @@ play_sudoku :-
     ;   Choice == "2" -> example_grid(Grid), start_board(Grid)
     ;   (   read_rows(1, [], none, Grid)
         ->  (   once(solve_grid(Grid, _)) -> start_board(Grid)
-            ;   writeln('These clues have no solution. Check your puzzle.'), continue_screen, play_sudoku )
+            ;   notice('These clues have no solution. Check your puzzle.'), continue_screen, play_sudoku )
         ;   true )
     ).
 
@@ -72,11 +72,12 @@ play_board(Clues, Board, Message) :-
     new_screen,
     writeln('Fill each dot. Use 1-9 once in every row, column and 3x3 box.'),
     writeln('Type row column digit, like 1 3 4. Use 0 to erase your entry, or q to leave.'),
-    nl, writeln('      1 2 3   4 5 6   7 8 9'),
-    print_grid(Board, numbered),
+    write('Key:  . empty    5 starting clue    '), ink(accent, '+5 your entry'), nl,
+    nl, writeln('       1  2  3    4  5  6    7  8  9'),
+    print_grid(Board, numbered(Clues)),
     (   member(Row, Board), memberchk(0, Row)
     ->  notice(Message), read_move(Clues, Board)
-    ;   writeln('You solved the Sudoku!'), continue_screen
+    ;   result_line('You solved the Sudoku!'), continue_screen
     ).
 
 read_move(Clues, Board) :-
@@ -146,9 +147,9 @@ show_result(Grid) :-
     new_screen, writeln('Puzzle'), print_grid(Grid),
     once(findnsols(2, Answer, solve_grid(Grid, Answer), Answers)),
     (   Answers = []
-    ->  writeln('No solution. Check the clues.')
+    ->  notice('No solution. Check the clues.')
     ;   Answers = [First|More],
-        ( More == [] -> writeln('Unique solution') ; writeln('Multiple solutions. Showing one:') ),
+        ( More == [] -> result_line('Unique solution') ; result_line('Multiple solutions. Showing one:') ),
         print_grid(First)
     ),
     continue_screen.
@@ -158,13 +159,17 @@ print_grid(Grid) :- print_grid(Grid, plain).
 print_grid(Grid, Style) :-
     forall(nth1(Index, Grid, Row),
            ( ( 1 =:= Index mod 3 -> border(Style) ; true ),
-             ( Style == numbered -> format('~d   ', [Index]) ; true ),
-             maplist(display_cell, Row, [A,B,C,D,E,F,G,H,I]),
-             format('| ~w ~w ~w | ~w ~w ~w | ~w ~w ~w |~n', [A,B,C,D,E,F,G,H,I]) )),
+             ( Style = numbered(Clues) -> format('~d   ', [Index]), nth1(Index, Clues, Givens)
+             ; Givens = Row ),
+             write('|'),
+             forall(nth1(Col, Row, Value),
+                    ( nth1(Col, Givens, Given), print_cell(Value, Given),
+                      ( 0 =:= Col mod 3 -> write(' |') ; true ) )), nl )),
     border(Style).
 
 border(Style) :-
-    ( Style == numbered -> write('    ') ; true ),
-    writeln('+-------+-------+-------+').
-display_cell(0, '.') :- !.
-display_cell(N, N).
+    ( Style = numbered(_) -> write('    ') ; true ),
+    writeln('+----------+----------+----------+').
+print_cell(0, _) :- !, write('  .').
+print_cell(N, 0) :- !, write(' '), format(atom(Entry), '+~d', [N]), ink(accent, Entry).
+print_cell(N, _) :- format('  ~d', [N]).
