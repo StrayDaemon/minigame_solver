@@ -66,28 +66,31 @@ warmup_grid([[5,3,0,6,7,8,9,1,2],
              [2,8,7,4,1,9,6,3,5],
              [3,4,5,2,8,6,1,7,0]]).
 
-start_board(Clues) :- play_board(Clues, Clues, none).
+start_board(Clues) :- play_board(Clues, Clues, none, none).
 
-play_board(Clues, Board, Message) :-
+play_board(Clues, Board, Last, Message) :-
     new_screen,
     writeln('Fill each dot. Use 1-9 once in every row, column and 3x3 box.'),
     writeln('Type row column digit, like 1 3 4. Use 0 to erase your entry, or q to leave.'),
-    write('Key:  . empty    5 starting clue    '), ink(accent, '+5 your entry'), nl,
-    nl, writeln('       1  2  3    4  5  6    7  8  9'),
-    print_grid(Board, numbered(Clues)),
+    write('Key:  . empty    5 starting clue    '), ink(accent, '+5 your entry'),
+    write('    '), ink(latest, '[ ]'), writeln(' last move'),
+    nl, writeln('        1    2    3      4    5    6      7    8    9'),
+    print_grid(Board, numbered(Clues,Last)),
     (   member(Row, Board), memberchk(0, Row)
-    ->  notice(Message), read_move(Clues, Board)
+    ->  notice(Message), read_move(Clues, Board, Last)
     ;   result_line('You solved the Sudoku!'), continue_screen
     ).
 
-read_move(Clues, Board) :-
+read_move(Clues, Board, Last) :-
     prompt_line('Your move (row column digit): ', Line),
     (   memberchk(Line, [eof, "q"]) -> true
     ;   parse_move(Line, R, C, Digit)
     ->  apply_move(Clues, Board, R, C, Digit, Result),
-        (   Result = moved(Next) -> play_board(Clues, Next, none)
-        ;   Result = error(Message), play_board(Clues, Board, Message) )
-    ;   play_board(Clues, Board, 'Enter three digits separated by spaces. Rows and columns run from 1 to 9.')
+        (   Result = moved(Next)
+        ->  ( Next == Board -> Changed = Last ; Changed = R-C ),
+            play_board(Clues, Next, Changed, none)
+        ;   Result = error(Message), play_board(Clues, Board, Last, Message) )
+    ;   play_board(Clues, Board, Last, 'Enter three digits separated by spaces. Rows and columns run from 1 to 9.')
     ).
 
 parse_move(Line, R, C, Digit) :-
@@ -159,17 +162,20 @@ print_grid(Grid) :- print_grid(Grid, plain).
 print_grid(Grid, Style) :-
     forall(nth1(Index, Grid, Row),
            ( ( 1 =:= Index mod 3 -> border(Style) ; true ),
-             ( Style = numbered(Clues) -> format('~d   ', [Index]), nth1(Index, Clues, Givens)
-             ; Givens = Row ),
+             ( Style = numbered(Clues,Last) -> format('~d   ', [Index]), nth1(Index, Clues, Givens)
+             ; Givens = Row, Last = none ),
              write('|'),
              forall(nth1(Col, Row, Value),
-                    ( nth1(Col, Givens, Given), print_cell(Value, Given),
+                    ( nth1(Col, Givens, Given), write(' '),
+                      ( Last == Index-Col
+                      -> ink(latest, '['), print_cell(Value, Given), ink(latest, ']')
+                      ;  write(' '), print_cell(Value, Given), write(' ') ),
                       ( 0 =:= Col mod 3 -> write(' |') ; true ) )), nl )),
     border(Style).
 
 border(Style) :-
-    ( Style = numbered(_) -> write('    ') ; true ),
-    writeln('+----------+----------+----------+').
-print_cell(0, _) :- !, write('  .').
-print_cell(N, 0) :- !, write(' '), format(atom(Entry), '+~d', [N]), ink(accent, Entry).
-print_cell(N, _) :- format('  ~d', [N]).
+    ( Style = numbered(_,_) -> write('    ') ; true ),
+    writeln('+----------------+----------------+----------------+').
+print_cell(0, _) :- !, write(' .').
+print_cell(N, 0) :- !, format(atom(Entry), '+~d', [N]), ink(accent, Entry).
+print_cell(N, _) :- format(' ~d', [N]).
