@@ -10,14 +10,6 @@ Fill a Sudoku grid one square at a time or play Tic-Tac-Toe against the computer
 
 Next time, just double-click the same launcher. Type a menu number and press **Enter**. Each menu or move replaces the previous screen. After a game or solver result, press **Enter** to return to the menu.
 
-```text
-== Main menu ==
-1  Play Sudoku
-2  Play Tic-Tac-Toe
-3  Sudoku Solver
-0  Quit
-```
-
 <details>
 <summary>Start on macOS or Linux</summary>
 
@@ -28,6 +20,12 @@ swipl -q -s main.pl
 ```
 
 </details>
+
+## Switch menus and make a move
+
+Try the sequence in the demo. Choose **3** to open Sudoku Solver, then **0** to return to the main menu. Choose **2** for Tic-Tac-Toe, pick **X**, and type **5** to take the center. After you press **Enter**, the board refreshes with your X in the center and the computer’s O in the top-left square.
+
+![Windows console switching from the main menu to Sudoku Solver and back. The player opens Tic-Tac-Toe and enters 5. One updated board appears with the message “AI chooses 1.”](docs/images/switch-menus.gif)
 
 ## Play your first Sudoku
 
