@@ -44,22 +44,16 @@ blocks([A,B,C|Top], [D,E,F|Middle], [G,H,I|Bottom]) :-
     blocks(Top, Middle, Bottom).
 
 play_sudoku :-
-    nl, writeln('== Play Sudoku =='),
-    writeln('1  Warm-up (3 empty squares)'),
-    writeln('2  Classic puzzle'),
-    writeln('3  Play your own puzzle'),
-    writeln('0  Main menu'),
-    prompt_line('Choose a number: ', Choice),
-    (   memberchk(Choice, [eof, "0", "q"]) -> true
+    menu_choice('== Play Sudoku ==',
+                ["1"-'Warm-up (3 empty squares)', "2"-'Classic puzzle',
+                 "3"-'Play your own puzzle', "0"-'Main menu'], Choice),
+    (   Choice == "0" -> true
     ;   Choice == "1" -> warmup_grid(Grid), start_board(Grid)
     ;   Choice == "2" -> example_grid(Grid), start_board(Grid)
-    ;   Choice == "3" ->
-        row_instructions,
-        (   read_rows(1, Grid)
+    ;   (   read_rows(1, [], none, Grid)
         ->  (   once(solve_grid(Grid, _)) -> start_board(Grid)
-            ;   writeln('These clues have no solution. Check your puzzle.'), play_sudoku )
+            ;   writeln('These clues have no solution. Check your puzzle.'), continue_screen, play_sudoku )
         ;   true )
-    ;   writeln('Enter 1, 2, 3, or 0.'), play_sudoku
     ).
 
 warmup_grid([[5,3,0,6,7,8,9,1,2],
@@ -72,17 +66,17 @@ warmup_grid([[5,3,0,6,7,8,9,1,2],
              [2,8,7,4,1,9,6,3,5],
              [3,4,5,2,8,6,1,7,0]]).
 
-start_board(Clues) :-
+start_board(Clues) :- play_board(Clues, Clues, none).
+
+play_board(Clues, Board, Message) :-
+    new_screen,
     writeln('Fill each dot. Use 1-9 once in every row, column and 3x3 box.'),
     writeln('Type row column digit, like 1 3 4. Use 0 to erase your entry, or q to leave.'),
-    play_board(Clues, Clues).
-
-play_board(Clues, Board) :-
     nl, writeln('      1 2 3   4 5 6   7 8 9'),
     print_grid(Board, numbered),
     (   member(Row, Board), memberchk(0, Row)
-    ->  read_move(Clues, Board)
-    ;   writeln('You solved the Sudoku!')
+    ->  notice(Message), read_move(Clues, Board)
+    ;   writeln('You solved the Sudoku!'), continue_screen
     ).
 
 read_move(Clues, Board) :-
@@ -90,10 +84,9 @@ read_move(Clues, Board) :-
     (   memberchk(Line, [eof, "q"]) -> true
     ;   parse_move(Line, R, C, Digit)
     ->  apply_move(Clues, Board, R, C, Digit, Result),
-        (   Result = moved(Next) -> play_board(Clues, Next)
-        ;   Result = error(Message), writeln(Message), read_move(Clues, Board) )
-    ;   writeln('Enter three digits separated by spaces. Rows and columns run from 1 to 9.'),
-        read_move(Clues, Board)
+        (   Result = moved(Next) -> play_board(Clues, Next, none)
+        ;   Result = error(Message), play_board(Clues, Board, Message) )
+    ;   play_board(Clues, Board, 'Enter three digits separated by spaces. Rows and columns run from 1 to 9.')
     ).
 
 parse_move(Line, R, C, Digit) :-
@@ -114,34 +107,29 @@ apply_move(Clues, Board, R, C, Digit, Result) :-
     ).
 
 sudoku_menu :-
-    nl, writeln('== Sudoku Solver =='),
-    writeln('1  Solve the example'),
-    writeln('2  Enter a puzzle'),
-    writeln('0  Main menu'),
-    prompt_line('Choose a number: ', Choice),
-    (   memberchk(Choice, [eof, "0", "q"])
+    menu_choice('== Sudoku Solver ==',
+                ["1"-'Solve the example', "2"-'Enter a puzzle', "0"-'Main menu'], Choice),
+    (   Choice == "0"
     ->  true
     ;   Choice == "1"
     ->  example_grid(Grid), show_result(Grid), sudoku_menu
-    ;   Choice == "2"
-    ->  row_instructions,
-        ( read_rows(1, Grid) -> show_result(Grid), sudoku_menu ; true )
-    ;   writeln('Enter 1, 2, or 0.'), sudoku_menu
+    ;   ( read_rows(1, [], none, Grid) -> show_result(Grid), sudoku_menu ; true )
     ).
 
-row_instructions :-
+read_rows(10, Grid, _, Grid) :- !.
+read_rows(Index, Rows, Message, Grid) :-
+    new_screen,
     writeln('Enter 9 rows. Use 1-9 for clues and . or 0 for blanks.'),
-    writeln('Spaces are optional. Enter q to return to the main menu.').
-
-read_rows(10, []) :- !.
-read_rows(Index, [Row|Rest]) :-
+    writeln('Spaces are optional. Enter q to return to the main menu.'),
+    forall(nth1(N, Rows, Accepted),
+           ( atomic_list_concat(Accepted, Digits), format('Row ~d: ~w~n', [N, Digits]) )),
+    notice(Message),
     format(string(Prompt), 'Row ~d: ', [Index]),
     prompt_line(Prompt, Line),
     \+ memberchk(Line, [eof, "q"]),
     (   parse_row(Line, Row)
-    ->  Next is Index + 1, read_rows(Next, Rest)
-    ;   writeln('Use exactly 9 cells containing digits or dots.'),
-        read_rows(Index, [Row|Rest])
+    ->  Next is Index + 1, append(Rows, [Row], Updated), read_rows(Next, Updated, none, Grid)
+    ;   read_rows(Index, Rows, 'Use exactly 9 cells containing digits or dots.', Grid)
     ).
 
 parse_row(Line, Row) :-
@@ -155,14 +143,15 @@ cell_digit('.', 0) :- !.
 cell_digit(C, N) :- char_code(C, Code), between(48, 57, Code), N is Code - 48.
 
 show_result(Grid) :-
-    nl, writeln('Puzzle'), print_grid(Grid),
+    new_screen, writeln('Puzzle'), print_grid(Grid),
     once(findnsols(2, Answer, solve_grid(Grid, Answer), Answers)),
     (   Answers = []
     ->  writeln('No solution. Check the clues.')
     ;   Answers = [First|More],
         ( More == [] -> writeln('Unique solution') ; writeln('Multiple solutions. Showing one:') ),
         print_grid(First)
-    ).
+    ),
+    continue_screen.
 
 print_grid(Grid) :- print_grid(Grid, plain).
 

@@ -50,39 +50,43 @@ best_move(Board, Mark, Position) :-
     member(Position, [5,1,3,7,9,2,4,6,8]),
     move_score(Board, Mark, Position, Best), !.
 
-play_tictactoe :-
-    nl, writeln('== Tic-Tac-Toe AI =='),
+play_tictactoe :- choose_side(none).
+
+choose_side(Message) :-
+    new_screen, writeln('== Tic-Tac-Toe AI =='),
+    notice(Message),
     prompt_line('Play as X (first) or O (second), or q for the main menu: ', Choice),
     (   memberchk(Choice, [eof, "q"])
     ->  true
     ;   memberchk(Choice-Human, ["x"-x, "o"-o])
     ->  length(Board, 9), maplist(=(empty), Board),
-        writeln('Choose an empty square by its number. Enter q to leave the game.'),
-        turn(Board, x, Human)
-    ;   writeln('Enter X, O, or q.'), play_tictactoe
+        turn(Board, x, Human, none)
+    ;   choose_side('Enter X, O, or q.')
     ).
 
-turn(Board, Mark, Human) :-
-    print_board(Board),
-    (   winner(Board, Winner)
-    ->  ( Winner == Human -> writeln('You win!') ; writeln('AI wins.') )
-    ;   \+ memberchk(empty, Board)
-    ->  writeln('Draw.')
-    ;   Mark == Human
-    ->  ( human_move(Board, Mark, Next) -> other(Mark, AI), turn(Next, AI, Human) ; true )
-    ;   best_move(Board, Mark, Position),
-        format('AI chooses ~d.~n', [Position]),
+turn(Board, Mark, Human, Message) :-
+    (   Mark \== Human, \+ winner(Board, _), memberchk(empty, Board)
+    ->  best_move(Board, Mark, Position),
         move(Board, Mark, Position, Next),
-        turn(Next, Human, Human)
+        format(string(Reply), 'AI chooses ~d.', [Position]),
+        turn(Next, Human, Human, Reply)
+    ;   new_screen,
+        writeln('Choose an empty square by its number. Enter q to leave the game.'),
+        print_board(Board), notice(Message),
+        (   winner(Board, Winner)
+        ->  ( Winner == Human -> writeln('You win!') ; writeln('AI wins.') ), continue_screen
+        ;   \+ memberchk(empty, Board) -> writeln('Draw.'), continue_screen
+        ;   human_move(Board, Human)
+        )
     ).
 
-human_move(Board, Mark, Next) :-
+human_move(Board, Mark) :-
     prompt_line('Your move (1-9): ', Line),
-    \+ memberchk(Line, [eof, "q"]),
-    (   string_chars(Line, [Digit]), char_code(Digit, Code), between(49, 57, Code),
+    (   memberchk(Line, [eof, "q"]) -> true
+    ;   string_chars(Line, [Digit]), char_code(Digit, Code), between(49, 57, Code),
         Position is Code - 48, move(Board, Mark, Position, Next)
-    ->  true
-    ;   writeln('Choose an empty square numbered 1-9.'), human_move(Board, Mark, Next)
+    ->  other(Mark, AI), turn(Next, AI, Mark, none)
+    ;   turn(Board, Mark, Mark, 'Choose an empty square numbered 1-9.')
     ).
 
 print_board(Board) :-

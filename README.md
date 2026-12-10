@@ -8,7 +8,7 @@ Fill a Sudoku grid one square at a time or play Tic-Tac-Toe against the computer
 2. **[Download the games as a ZIP](https://github.com/StrayDaemon/minigame_solver/archive/refs/heads/main.zip)**. Right-click the downloaded ZIP, choose **Extract All**, then **Extract**.
 3. Open the extracted `minigame_solver-main` folder and **double-click `Play Games.bat`**. If Windows hides file extensions, it appears as **Play Games**. A window opens with the game menu.
 
-Next time, just double-click the same launcher. Type a menu number and press **Enter**.
+Next time, just double-click the same launcher. Type a menu number and press **Enter**. Each menu or move replaces the previous screen. After a game or solver result, press **Enter** to return to the menu.
 
 ```text
 == Main menu ==
