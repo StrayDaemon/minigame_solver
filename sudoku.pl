@@ -91,7 +91,6 @@ draw_sudoku(Clues, Board, Last, Message, Cursor) :-
     ; writeln('Type row column digit, like 1 3 4. Use 0 to erase your entry, or q to leave.') ),
     write('Key:  . empty    5 starting clue    '), ink(accent, '+5 your entry'),
     write('    '), ink(accent, '> <'), write(' cursor    '), ink(latest, '[ ]'), writeln(' last move'),
-    ( integer(Cursor) -> writeln('Gray shading: squares in your row, column, or 3x3 box.') ; true ),
     nl, writeln('        1     2     3       4     5     6       7     8     9'),
     print_grid(Board, numbered(Clues,Cursor,Last)), notice(Message).
 
@@ -185,20 +184,9 @@ print_grid(Grid, Style) :-
              write('|'),
              forall(nth1(Col, Row, Value),
                     ( nth1(Col, Givens, Given), Pos is (Index-1)*9+Col,
-                      cell_label(Value, Given, Role, Text),
-                      ( sudoku_peer(Cursor, Index, Col) -> Region = shaded ; Region = plain ),
-                      marked_cell(Pos, Cursor, Last, Region, Role, Text),
+                      cell_label(Value, Given, Role, Text), marked_cell(Pos, Cursor, Last, Role, Text),
                       ( 0 =:= Col mod 3 -> write(' |') ; true ) )), nl )),
     border(Style).
-
-sudoku_peer(Cursor, Row, Col) :-
-    integer(Cursor),
-    CursorRow is (Cursor-1)//9+1, CursorCol is (Cursor-1) mod 9+1,
-    (   Row =:= CursorRow -> Col =\= CursorCol
-    ;   Col =:= CursorCol -> true
-    ;   (Row-1)//3 =:= (CursorRow-1)//3,
-        (Col-1)//3 =:= (CursorCol-1)//3
-    ).
 
 border(Style) :-
     ( Style = numbered(_,_,_) -> write('    ') ; true ),

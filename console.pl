@@ -1,6 +1,5 @@
 :- module(console, [prompt_line/2, new_screen/0, menu_choice/3, notice/1, continue_screen/0,
-                    ink/2, result_line/1, interactive_screen/0, pick_cell/6, marked_cell/5,
-                    marked_cell/6]).
+                    ink/2, result_line/1, interactive_screen/0, pick_cell/6, marked_cell/5]).
 
 :- meta_predicate with_keys(+, 1), pick_cell(+, +, +, 1, -, -).
 
@@ -45,7 +44,6 @@ palette(computer, yellow).
 palette(warning, red).
 palette(result, green).
 palette(latest, magenta).
-palette(shade, black).
 
 notice(none) :- !.
 notice(ai(Message)) :- !, ink(computer, Message), nl.
@@ -164,17 +162,12 @@ direction(left, 0, -1).
 direction(right, 0, 1).
 
 marked_cell(Position, Cursor, Last, Role, Text) :-
-    marked_cell(Position, Cursor, Last, plain, Role, Text).
-
-marked_cell(Position, Cursor, Last, Style, Role, Text) :-
-    ( Position == Cursor -> Bg = [bg(blue)], Edge = accent, Left = '>', Right = '<', Pad = ' '
-    ; Style == shaded -> Bg = [], Edge = shade, Left = '\u2591', Right = Left, Pad = Left
-    ; Bg = [], Edge = plain, Left = ' ', Right = ' ', Pad = ' ' ),
-    ( Position == Last -> Open = '[', Close = ']', Inner = latest
-    ; Open = Pad, Close = Pad, Inner = Edge ),
-    cell_text(Bg, Edge, Left), cell_text(Bg, Inner, Open),
+    ( Position == Cursor -> Bg = [bg(blue)], Left = '>', Right = '<'
+    ; Bg = [], Left = ' ', Right = ' ' ),
+    ( Position == Last -> Open = '[', Close = ']' ; Open = ' ', Close = ' ' ),
+    cell_text(Bg, accent, Left), cell_text(Bg, latest, Open),
     cell_text(Bg, Role, Text),
-    cell_text(Bg, Inner, Close), cell_text(Bg, Edge, Right).
+    cell_text(Bg, latest, Close), cell_text(Bg, accent, Right).
 
 cell_text([], plain, Text) :- !, write(Text).
 cell_text([], _, ' ') :- !, write(' ').
