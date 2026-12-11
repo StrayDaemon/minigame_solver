@@ -6,8 +6,7 @@ Fill a Sudoku grid one square at a time or play Tic-Tac-Toe against the computer
 
 📖 [Read the PDF manual in your browser](docs/prolog-puzzle-arcade.pdf) · 📝 [Download the Word manual (.docx)](https://github.com/StrayDaemon/minigame_solver/raw/refs/heads/main/docs/prolog-puzzle-arcade.docx) · [🎥 Watch the demo][demo-video]
 
-<!-- When the unlisted YouTube video is ready, replace the destination on the next line with its URL. -->
-[demo-video]: #switch-menus-and-make-a-move
+[demo-video]: https://youtu.be/xE-6ARZ483M
 
 ![From double-click to first move: open Play Games.bat, press Down and Enter for Tic-Tac-Toe, select X, move the blue cursor to the center, and press Enter. Magenta brackets surround the computer’s O in the top-left square.](docs/images/first-move.gif)
 
