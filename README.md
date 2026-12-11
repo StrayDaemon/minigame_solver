@@ -2,9 +2,6 @@
 
 Fill a Sudoku grid one square at a time or play Tic-Tac-Toe against the computer. Both games use the keyboard. A separate Sudoku solver can check a puzzle for you.
 
-<!-- VIDEO_DEMO: Replace this comment with the YouTube watch link after upload. -->
-[Demo script and scene guide](docs/video-demo.md)
-
 ![From double-click to first move: open Play Games.bat, press Down and Enter for Tic-Tac-Toe, select X, move the blue cursor to the center, and press Enter. Magenta brackets surround the computer’s O in the top-left square.](docs/images/first-move.gif)
 
 **Try the move shown above.** Double-click `Play Games.bat`, press **↓** once to highlight **Play Tic-Tac-Toe**, then press **Enter**. Press **Enter** again to play as X. Press **→**, **↓**, then **Enter** to take the center. Your cursor stays on your X. The computer replies in the top-left square, marked `[O]`.
