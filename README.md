@@ -30,6 +30,7 @@ swipl -q -s main.pl
 | Indicator | How to read it |
 | --- | --- |
 | Highlighted row with `>` | The current menu choice. Press **Enter** to open it. |
+| Gray shading in Sudoku | The squares that share the cursor’s row, column, or 3×3 box. Check these for the digit you want to enter. |
 | Blue square with cyan `> <` | Your board cursor. Move one square with **↑ ↓ ← →**. It stops at the edges. When you select the last move, both indicators appear together, as in `>[X]<`. |
 | Magenta brackets `[ ]` on a square | The most recent move. In Sudoku, `[+4]` is a newly placed 4 and `[ .]` is a newly erased square. In Tic-Tac-Toe, `[X]` or `[O]` marks the last move by either side. |
 | Cyan mark or `+digit` | Your Tic-Tac-Toe mark or a Sudoku number you entered. For example, `+4` is your 4 and a plain `4` is a starting clue. |
@@ -48,14 +49,14 @@ Press **↓** twice to highlight **Sudoku Solver**, then **Enter** to open it. P
 
 Select **Play Sudoku**, then **Warm-up**. Both are the first choice, so you can press **Enter** twice from the main menu. Just three squares are empty. Each row, column, and 3×3 box needs the digits 1 through 9 exactly once.
 
-The cursor starts on the first blank, in **row 1, column 3**. The row is missing a **4**. Press **4** to fill that square immediately. You’ll see `>[+4]<` because the cursor and last move are on the same square. Move left once and the brackets stay around the 4.
+The cursor starts on the first blank, in **row 1, column 3**. Follow the gray band across the top row. The missing digit is **4**. Press **4** to fill the square. You’ll see `>[+4]<` because the cursor and last move are on the same square. Press **→** once to cross into the next 3×3 box. The shading follows the blue cursor, and the magenta brackets stay around the 4.
 
 | Your next move | What happens |
 | --- | --- |
 | Move to row 5, column 5 and press **5** | The center square fills and the brackets move to your 5. |
 | Move to row 9, column 9 and press **9** | You fill the bottom-right square. **You solved the Sudoku!** |
 
-![The blue cursor fills the first blank, moves away from the bracketed 4, then fills the center and bottom-right squares to solve the warm-up.](docs/images/play-sudoku.gif)
+![The warm-up starts with row 1, column 3, and the top-left box shaded gray. Moving right shifts the shaded column and box while the 4 stays bracketed. The shading follows the cursor to the center and bottom-right squares.](docs/images/play-sudoku.gif)
 
 For a full game, choose **Classic puzzle** in the Play Sudoku menu. To erase your entry, move the cursor back to it and press **0**. Starting clues stay in place. If a digit makes the puzzle impossible to finish, the game lets you try again.
 

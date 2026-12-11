@@ -28,6 +28,18 @@ test(cursor_and_last_move_remain_distinct) :-
 
 :- begin_tests(sudoku).
 
+test(center_peers, true(Cells == [5,14,23,31,32,33,37,38,39,40,42,43,44,45,49,50,51,59,68,77])) :-
+    findall(Pos, (between(1,9,R), between(1,9,C), sudoku:sudoku_peer(41,R,C), Pos is (R-1)*9+C), Cells).
+
+test(corner_peers, true(Cells == [2,3,4,5,6,7,8,9,10,11,12,19,20,21,28,37,46,55,64,73])) :-
+    findall(Pos, (between(1,9,R), between(1,9,C), sudoku:sudoku_peer(1,R,C), Pos is (R-1)*9+C), Cells).
+
+test(no_peers_without_cursor, [fail]) :- sudoku:sudoku_peer(none, 1, 1).
+
+test(last_move_inside_shading) :-
+    with_output_to(string("\u2591[+4]\u2591"), marked_cell(3, 4, 3, shaded, accent, '+4')),
+    with_output_to(string(">[+4]<"), marked_cell(3, 3, 3, shaded, accent, '+4')).
+
 test(example_has_one_solution) :-
     example_grid(Puzzle),
     findall(Grid, solve_grid(Puzzle, Grid), [Solution]),
