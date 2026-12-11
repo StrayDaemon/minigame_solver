@@ -2,6 +2,8 @@
 
 Fill a Sudoku grid one square at a time or play Tic-Tac-Toe against the computer. Both games use the keyboard. A separate Sudoku solver can check a puzzle for you.
 
+[Download the project manual (Word)](https://github.com/StrayDaemon/minigame_solver/raw/refs/heads/main/docs/prolog-puzzle-arcade.docx)
+
 ![From double-click to first move: open Play Games.bat, press Down and Enter for Tic-Tac-Toe, select X, move the blue cursor to the center, and press Enter. Magenta brackets surround the computer’s O in the top-left square.](docs/images/first-move.gif)
 
 **Try the move shown above.** Double-click `Play Games.bat`, press **↓** once to highlight **Play Tic-Tac-Toe**, then press **Enter**. Press **Enter** again to play as X. Press **→**, **↓**, then **Enter** to take the center. Your cursor stays on your X. The computer replies in the top-left square, marked `[O]`.
@@ -17,10 +19,10 @@ Next time, just double-click the same launcher. Use **↑** and **↓** to move 
 <details>
 <summary>Start on macOS or Linux</summary>
 
-Install [SWI-Prolog](https://www.swi-prolog.org/download/stable) and extract the game ZIP. Open Terminal, type `cd` followed by a space, drag the folder containing `main.pl` into the window, and press **Enter**. Then run:
+Install [SWI-Prolog](https://www.swi-prolog.org/download/stable) and extract the game ZIP. Open Terminal, type `cd` followed by a space, drag the project folder containing `README.md` into the window, and press **Enter**. Then run:
 
 ```sh
-swipl -q -s main.pl
+swipl -q -s src/main.pl
 ```
 
 </details>
@@ -91,4 +93,17 @@ The solver reports whether there is one answer, several, or none. If no answer f
 
 - **To leave a board**, press **Q**. This returns you to the main menu and ends the current round. At a menu, **Q** leaves immediately. Select **Quit** at the main menu to close the arcade.
 - **If the launcher asks for SWI-Prolog**, install it in the default folder, then double-click the launcher again. For a custom installation, make sure the folder containing `swipl.exe` is on your Windows PATH.
-- **If the launcher can't find the game**, extract the whole ZIP and open the launcher beside `main.pl`. Keep the files in the same folder.
+- **If the launcher can't find the game**, extract the whole ZIP and open the launcher beside the `src` folder.
+
+## Project layout
+
+- `Play Games.bat` opens the arcade on Windows.
+- `src/` contains the Prolog entry point, game logic, and console controls.
+- `tests/` contains the automated game and control checks.
+- `docs/` contains the Word manual and the README images.
+
+To run the checks from the project folder:
+
+```sh
+swipl -q -s tests/tests.pl -g run_tests -t halt
+```

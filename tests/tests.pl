@@ -1,7 +1,7 @@
 :- use_module(library(plunit)).
-:- use_module(console).
-:- use_module(sudoku).
-:- use_module(tictactoe).
+:- use_module('../src/console').
+:- use_module('../src/sudoku').
+:- use_module('../src/tictactoe').
 
 :- begin_tests(board_cursor).
 
