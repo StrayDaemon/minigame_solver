@@ -1,6 +1,30 @@
 :- use_module(library(plunit)).
+:- use_module(console).
 :- use_module(sudoku).
 :- use_module(tictactoe).
+
+:- begin_tests(board_cursor).
+
+test(stops_at_edges, [forall(member(Size, [3,9]))]) :-
+    Bottom is Size*Size,
+    console:cursor_step(up, Size, 1, 1),
+    console:cursor_step(left, Size, 1, 1),
+    console:cursor_step(right, Size, Size, Size),
+    console:cursor_step(down, Size, Bottom, Bottom).
+
+test(moves_one_row_or_column, [forall(member(Size, [3,9]))]) :-
+    Below is Size+2,
+    console:cursor_step(right, Size, 1, 2),
+    console:cursor_step(down, Size, 2, Below),
+    console:cursor_step(up, Size, Below, 2),
+    console:cursor_step(left, Size, 2, 1).
+
+test(cursor_and_last_move_remain_distinct) :-
+    with_output_to(string(">[X]<"), marked_cell(5, 5, 5, accent, 'X')),
+    with_output_to(string(" [X] "), marked_cell(5, 6, 5, accent, 'X')),
+    with_output_to(string("> 6 <"), marked_cell(6, 6, 5, plain, 6)).
+
+:- end_tests(board_cursor).
 
 :- begin_tests(sudoku).
 

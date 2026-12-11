@@ -55,50 +55,62 @@ play_tictactoe :-
                 ["x"-'Play as X (first)', "o"-'Play as O (second)', "0"-'Main menu'], Choice),
     (   Choice == "0" -> true
     ;   atom_string(Human, Choice), length(Board, 9), maplist(=(empty), Board),
-        turn(Board, x, Human, none, none)
+        turn(Board, x, Human, 1, none, none)
     ).
 
-turn(Board, Mark, Human, Last, Message) :-
-    (   Mark \== Human, \+ winner(Board, _), memberchk(empty, Board)
+turn(Board, Mark, Human, Start, Last, Message) :-
+    (   round_result(Board, Human, Result)
+    ->  draw_game(Board, Human, Last, Message, none), result_line(Result), continue_screen
+    ;   Mark \== Human
     ->  best_move(Board, Mark, Position),
         move(Board, Mark, Position, Next),
         format(string(Reply), 'AI chooses ~d.', [Position]),
-        turn(Next, Human, Human, Position, ai(Reply))
-    ;   new_screen,
-        writeln('Choose an empty square by its number. Enter q to leave the game.'),
-        other(Human, Computer),
-        upcase_atom(Human, HumanLabel), upcase_atom(Computer, ComputerLabel),
-        write('Key:  '), ink(accent, HumanLabel), write(' you    '),
-        ink(computer, ComputerLabel), write(' computer    1-9 open square    '),
-        ink(latest, '[ ]'), writeln(' last move'),
-        print_board(Board, Human, Last), notice(Message),
-        (   winner(Board, Winner)
-        ->  ( Winner == Human -> result_line('You win!') ; result_line('AI wins.') ), continue_screen
-        ;   \+ memberchk(empty, Board) -> result_line('Draw.'), continue_screen
-        ;   human_move(Board, Human, Last)
-        )
+        turn(Next, Human, Human, Start, Position, ai(Reply))
+    ;   interactive_screen
+    ->  pick_cell(3, select, Start, draw_game(Board, Human, Last, Message), Pos, Key),
+        ( Key == quit -> true ; place_mark(Board, Human, Pos, Last) )
+    ;   draw_game(Board, Human, Last, Message, none), human_move(Board, Human, Last)
     ).
+
+round_result(Board, Human, Result) :-
+    ( winner(Board, Winner) -> ( Winner == Human -> Result = 'You win!' ; Result = 'AI wins.' )
+    ; \+ memberchk(empty, Board), Result = 'Draw.' ).
+
+draw_game(Board, Human, Last, Message, Cursor) :-
+    new_screen,
+    ( interactive_screen -> writeln('Arrows move    Enter places your mark    Q leaves')
+    ; writeln('Choose an empty square by its number. Enter q to leave the game.') ),
+    other(Human, Computer),
+    upcase_atom(Human, HumanLabel), upcase_atom(Computer, ComputerLabel),
+    write('Key:  '), ink(accent, HumanLabel), write(' you    '),
+    ink(computer, ComputerLabel), write(' computer    1-9 open    '),
+    ink(accent, '> <'), write(' cursor    '), ink(latest, '[ ]'), writeln(' last move'),
+    print_board(Board, Human, Cursor, Last), notice(Message).
 
 human_move(Board, Mark, Last) :-
     prompt_line('Your move (1-9): ', Line),
     (   memberchk(Line, [eof, "q"]) -> true
     ;   string_chars(Line, [Digit]), char_code(Digit, Code), between(49, 57, Code),
-        Position is Code - 48, move(Board, Mark, Position, Next)
-    ->  other(Mark, AI), turn(Next, AI, Mark, Position, none)
-    ;   turn(Board, Mark, Mark, Last, 'Choose an empty square numbered 1-9.')
+        Position is Code - 48
+    ->  place_mark(Board, Mark, Position, Last)
+    ;   turn(Board, Mark, Mark, none, Last, 'Choose an empty square numbered 1-9.')
     ).
 
-print_board(Board, Human, Last) :-
+place_mark(Board, Mark, Position, Last) :-
+    ( move(Board, Mark, Position, Next)
+    -> other(Mark, AI), turn(Next, AI, Mark, Position, Position, none)
+    ;  turn(Board, Mark, Mark, Position, Last, 'That square is occupied. Choose an empty square.') ).
+
+print_board(Board, Human, Cursor, Last) :-
     nl,
     forall(nth1(Position, Board, Mark),
-           ( ( Position == Last
-             -> ink(latest, '['), print_square(Mark, Human, Position), ink(latest, ']')
-             ;  write(' '), print_square(Mark, Human, Position), write(' ') ),
+           ( square_label(Mark, Human, Position, Role, Text),
+             marked_cell(Position, Cursor, Last, Role, Text),
              ( Position == 9 -> nl
-             ; 0 =:= Position mod 3 -> nl, writeln('---+---+---')
+             ; 0 =:= Position mod 3 -> nl, writeln('-----+-----+-----')
              ; write('|') ) )), nl.
 
-print_square(empty, _, Position) :- !, write(Position).
-print_square(Mark, Human, _) :-
+square_label(empty, _, Position, plain, Position) :- !.
+square_label(Mark, Human, _, Role, Label) :-
     upcase_atom(Mark, Label),
-    ( Mark == Human -> ink(accent, Label) ; ink(computer, Label) ).
+    ( Mark == Human -> Role = accent ; Role = computer ).
