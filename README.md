@@ -2,7 +2,10 @@
 
 Fill a Sudoku grid one square at a time or play Tic-Tac-Toe against the computer. Both games use the keyboard. A separate Sudoku solver can check a puzzle for you.
 
-[Download the project manual (Word)](https://github.com/StrayDaemon/minigame_solver/raw/refs/heads/main/docs/prolog-puzzle-arcade.docx)
+## Project manual
+
+- 📖 [Read the PDF manual in your browser](docs/prolog-puzzle-arcade.pdf)
+- 📝 [Download the Word manual (.docx)](https://github.com/StrayDaemon/minigame_solver/raw/refs/heads/main/docs/prolog-puzzle-arcade.docx)
 
 ![From double-click to first move: open Play Games.bat, press Down and Enter for Tic-Tac-Toe, select X, move the blue cursor to the center, and press Enter. Magenta brackets surround the computer’s O in the top-left square.](docs/images/first-move.gif)
 
@@ -100,7 +103,7 @@ The solver reports whether there is one answer, several, or none. If no answer f
 - `Play Games.bat` opens the arcade on Windows.
 - `src/` contains the Prolog entry point, game logic, and console controls.
 - `tests/` contains the automated game and control checks.
-- `docs/` contains the Word manual and the README images.
+- `docs/` contains the PDF and Word versions of the manual and the README images.
 
 To run the checks from the project folder:
 
